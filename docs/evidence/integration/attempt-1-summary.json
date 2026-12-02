@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "historical-pre-multicurrency",
+  "attempt": 1,
+  "suite": "integration",
+  "command": "bun run test:integration",
+  "startedAtBrt": "2026-10-13T19:22:45.642442-03:00",
+  "status": "failed",
+  "exitCode": 1,
+  "finishedAtBrt": "2026-10-13T19:31:41.690294-03:00",
+  "elapsedSeconds": 536.05,
+  "steps": 80,
+  "failedSteps": 1,
+  "testsPassed": 397,
+  "testsFailed": 2,
+  "assertions": 4015,
+  "unexpectedSteps": [
+    {
+      "commandLabel": "matrix: tests/matrix/delivery",
+      "exitCode": 1,
+      "verdict": "FAIL"
+    }
+  ],
+  "failureClassification": "M14 timeout and cleanup-hook timeout; cause not established. No product or test changed for the second complete run.",
+  "causeAnalysis": {
+    "identifiedCause": "Unbounded wait for the stdout/stderr pipe drain in the matrix helper Child.stop() after the worker processes had already exited; afterAll called the non-idempotent stop() again and waited on the same drain, so its cleanup never ran. Deduced from Bun reporting 3 dangling processes at the M14 timeout (the 3 API processes; the 7 workers had exited). The original hang was not reproduced synthetically.",
+    "fix": "Test harness only: idempotent stop(), 5 s bounded drain logging a child-drain-timeout proof line, Promise.allSettled cleanup in afterAll, 20 s AbortSignal timeout on matrix HTTP calls, deterministic tests/matrix/delivery/child-stop.test.ts. No product change, no test timeout increased.",
+    "verification": "The fix is part of the code measured in the 2026-10-14 reference run (reference-2026-10-14/integration-summary.json): full reproduction passed on the first attempt, 83 steps, 438 pass, 0 fail, 4251 assertions.",
+    "details": "docs/evidence/README.md#causa-da-falha-de-m14-na-1ª-tentativa"
+  }
+}

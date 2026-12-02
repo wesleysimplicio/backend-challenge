@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.env
+.env.*
+tests
+docs
+scripts
+test-results
+**/*.test.ts
+**/*.spec.ts
+src/**/tests
